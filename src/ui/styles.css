@@ -800,6 +800,20 @@ body {
   border-color: var(--cyan);
 }
 
+.hud-icon-btn.fs-active {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: rgba(0, 229, 255, 0.14);
+}
+
+.menu-fs-btn {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
+  z-index: 20;
+  font-size: 1.05rem;
+}
+
 /* Bottom HUD row */
 .hud-bottom {
   display: flex;

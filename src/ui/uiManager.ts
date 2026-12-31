@@ -138,6 +138,7 @@ export class UIManager {
 
       <!-- MAIN MENU -->
       <section id="screen-menu" class="screen">
+        <button class="hud-icon-btn menu-fs-btn interactive" id="btn-menu-fs" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">⛶</button>
         <div class="menu-container interactive">
           <div>
             <div class="brand-eyebrow">SHINJUKU LOOP // SECTOR 07</div>
@@ -223,6 +224,7 @@ export class UIManager {
           </div>
 
           <div class="hud-cluster">
+            <button class="hud-icon-btn" id="btn-hud-fs" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">⛶</button>
             <button class="hud-icon-btn" id="btn-hud-pause" title="Pause (Esc)">II</button>
           </div>
         </div>
@@ -330,7 +332,27 @@ export class UIManager {
     bind('#btn-menu-garage', () => this.actions.onOpenGarage());
     bind('#btn-menu-settings', () => this.actions.onOpenSettings());
     bind('#btn-garage-back', () => this.actions.onBackToMenu());
+    bind('#btn-menu-fs', () => this.actions.onToggleFullscreen());
+    bind('#btn-hud-fs', () => this.actions.onToggleFullscreen());
     bind('#btn-hud-pause', () => this.actions.onPauseClick());
+
+    const syncFsButtons = () => {
+      const active = Boolean(
+        document.fullscreenElement ||
+          (document as Document & { webkitFullscreenElement?: Element | null }).webkitFullscreenElement
+      );
+      for (const sel of ['#btn-menu-fs', '#btn-hud-fs']) {
+        const el = this.root.querySelector(sel);
+        if (!el) continue;
+        el.textContent = active ? '⤢' : '⛶';
+        el.setAttribute('aria-pressed', String(active));
+        el.setAttribute('title', active ? 'Exit Fullscreen' : 'Enter Fullscreen');
+        el.classList.toggle('fs-active', active);
+      }
+    };
+    document.addEventListener('fullscreenchange', syncFsButtons);
+    document.addEventListener('webkitfullscreenchange', syncFsButtons);
+    syncFsButtons();
     bind('#btn-pause-resume', () => this.actions.onResume());
     bind('#btn-pause-restart', () => this.actions.onRestartRace());
     bind('#btn-pause-settings', () => this.actions.onOpenSettings());
