@@ -1150,12 +1150,9 @@ body {
   .hud-card-val {
     font-size: 1.08rem;
   }
-  #touch-controls.visible ~ #rotate-banner {
-    display: none;
-  }
 }
 
-@media (orientation: portrait) and (max-width: 640px) {
+@media (orientation: portrait) and (max-width: 780px) {
   #screen-racing.active #rotate-banner.show-mobile {
     display: block;
   }

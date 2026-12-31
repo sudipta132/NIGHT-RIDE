@@ -101,6 +101,7 @@ export class NightshiftGame {
   private scratchExhaustPos = new THREE.Vector3();
   private lastKnownPosition = 1;
   private lastOdReady = true;
+  private autoFullscreenAttempted = false;
   private hornActive = false;
   private prevHeroGear = 1;
   private prevHeroThrottle = 0;
@@ -138,6 +139,7 @@ export class NightshiftGame {
       },
       onPauseClick: () => this.togglePause(),
       onConfirmName: (name) => {
+        this.requestFullscreenAndLandscape();
         this.updateSettings({ playerName: name, playerNameConfirmed: true });
         this.setScreen('menu');
       },
@@ -193,6 +195,10 @@ export class NightshiftGame {
       onUIClick: () => {
         this.audio.unlock();
         this.audio.playUIClick();
+        if (!this.autoFullscreenAttempted) {
+          this.autoFullscreenAttempted = true;
+          this.requestFullscreenAndLandscape();
+        }
       },
     });
 
@@ -369,6 +375,21 @@ export class NightshiftGame {
     } else {
       this.setScreen('menu');
     }
+
+    // Attempt fullscreen + landscape lock automatically on first user gesture (required by browsers!)
+    const onFirstGesture = () => {
+      if (!this.autoFullscreenAttempted) {
+        this.autoFullscreenAttempted = true;
+        this.requestFullscreenAndLandscape();
+      }
+      window.removeEventListener('pointerdown', onFirstGesture);
+      window.removeEventListener('keydown', onFirstGesture);
+    };
+    window.addEventListener('pointerdown', onFirstGesture, { passive: true });
+    window.addEventListener('keydown', onFirstGesture, { passive: true });
+    // Best-effort attempt immediately (succeeds when launched as installed fullscreen PWA)
+    this.requestFullscreenAndLandscape();
+
     this.lastFrameMs = performance.now();
     this.loop(this.lastFrameMs);
   }
@@ -565,9 +586,53 @@ export class NightshiftGame {
     }
   }
 
+  private requestFullscreenAndLandscape(): void {
+    const docEl = document.documentElement as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    };
+    const isFs = Boolean(
+      document.fullscreenElement ||
+        (document as Document & { webkitFullscreenElement?: Element | null }).webkitFullscreenElement
+    );
+    const lockLandscape = () => {
+      try {
+        const ori = screen.orientation as ScreenOrientation & {
+          lock?: (orientation: string) => Promise<void>;
+        };
+        if (ori?.lock) {
+          ori.lock('landscape').catch(() => {
+            // Gracefully ignored on desktop / iOS Safari where orientation lock is unsupported
+          });
+        }
+      } catch {
+        // ignore
+      }
+    };
+
+    if (!isFs) {
+      if (docEl.requestFullscreen) {
+        docEl
+          .requestFullscreen({ navigationUI: 'hide' } as FullscreenOptions)
+          .then(lockLandscape)
+          .catch(() => lockLandscape());
+      } else if (docEl.webkitRequestFullscreen) {
+        try {
+          docEl.webkitRequestFullscreen();
+        } catch {
+          // ignore
+        }
+        lockLandscape();
+      } else {
+        lockLandscape();
+      }
+    } else {
+      lockLandscape();
+    }
+  }
+
   private toggleFullscreen(): void {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
+      this.requestFullscreenAndLandscape();
     } else {
       document.exitFullscreen?.().catch(() => {});
     }
@@ -637,6 +702,7 @@ export class NightshiftGame {
 
   private async startQuickRace(): Promise<void> {
     this.audio.unlock();
+    this.requestFullscreenAndLandscape();
     this.mode = 'quick_race';
     this.weather.setMultiplayerControlled(false);
     this.weather.rollForNewRace();
@@ -742,6 +808,7 @@ export class NightshiftGame {
 
   private async startMultiplayerRace(serverWeather?: string): Promise<void> {
     this.audio.unlock();
+    this.requestFullscreenAndLandscape();
     this.mode = 'multiplayer';
     this.weather.setMultiplayerControlled(true);
     const wx = (serverWeather || this.network.lobbyState.weather || 'clear') as WeatherCondition;

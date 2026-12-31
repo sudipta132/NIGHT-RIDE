@@ -451,7 +451,7 @@ export class GameRenderer {
     const rainQ = settings.rainQuality || (this.gfx.rainEnabled ? 'high' : 'off');
     this.userRainQuality = rainQ;
     const rainOn = rainQ !== 'off';
-    const rainTarget = rainQ === 'low' ? 180 : rainQ === 'high' ? 380 : 0;
+    const rainTarget = rainQ === 'low' ? 110 : rainQ === 'high' ? 240 : 0;
     if (rainOn && (!this.rainLines || this.rainCount !== rainTarget)) {
       if (this.rainLines) {
         this.scene.remove(this.rainLines);
@@ -847,7 +847,7 @@ export class GameRenderer {
         );
         this.rainLines.geometry.setDrawRange(0, activeCount * 2);
         if (this.rainMat) {
-          this.rainMat.opacity = 0.08 + rainIntensity * 0.16;
+          this.rainMat.opacity = 0.06 + rainIntensity * 0.13;
         }
 
         const speedMs = speedKmh / 3.6;

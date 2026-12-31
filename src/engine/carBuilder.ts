@@ -243,14 +243,15 @@ export async function buildCarMesh(
   });
 
   const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0x090d15,
-    metalness: 0.12,
-    roughness: 0.06,
+    color: 0x162234,
+    metalness: 0.08,
+    roughness: 0.05,
     transparent: true,
-    opacity: 0.78,
-    clearcoat: 0.9,
-    clearcoatRoughness: 0.06,
-    envMapIntensity: 1.25,
+    opacity: 0.28,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.05,
+    envMapIntensity: 0.7,
+    depthWrite: false,
   });
 
   const rimMat = new THREE.MeshStandardMaterial({

@@ -67,11 +67,11 @@ export interface WeatherProbabilities {
 }
 
 export const DEFAULT_WEATHER_PROBS: WeatherProbabilities = {
-  clear: 0.35,
+  clear: 0.45,
   haze: 0.25,
   cloudy: 0.2,
-  light_rain: 0.14,
-  heavy_rain: 0.06,
+  light_rain: 0.07,
+  heavy_rain: 0.03,
 };
 
 export function pickRandomWeather(probs: WeatherProbabilities = DEFAULT_WEATHER_PROBS): WeatherCondition {
@@ -112,14 +112,14 @@ export class WeatherSystem {
     this.fogMultiplier = this.target.fogMultiplier;
     this.roadWetness = this.target.roadWetnessTarget;
     this.skyDarken = this.target.skyDarken;
-    this.shiftTimer = 60 + Math.random() * 45;
+    this.shiftTimer = 140 + Math.random() * 80;
   }
 
   public transitionTo(cond: WeatherCondition): void {
     const valid = WEATHER_PRESETS[cond] ? cond : 'clear';
     this.condition = valid;
     this.target = WEATHER_PRESETS[valid];
-    this.shiftTimer = 65 + Math.random() * 45;
+    this.shiftTimer = 140 + Math.random() * 80;
   }
 
   public setMultiplayerControlled(controlled: boolean): void {

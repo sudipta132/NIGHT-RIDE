@@ -1,0 +1,11 @@
+{
+  "name": "NIGHT RIDE",
+  "short_name": "NIGHT RIDE",
+  "description": "Underground 3D street racing in a neon night city. The streets are yours.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#060812",
+  "theme_color": "#060812"
+}

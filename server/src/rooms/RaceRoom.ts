@@ -201,8 +201,18 @@ export class RaceRoom extends Room<RaceState> {
   }
 
   private beginCountdown(): void {
-    const weathers = ['clear', 'clear', 'haze', 'haze', 'cloudy', 'light_rain', 'heavy_rain'];
-    this.state.weather = weathers[Math.floor(Math.random() * weathers.length)];
+    // Match client ~10% rain rate (1 in 10 races on average)
+    const r = Math.random();
+    this.state.weather =
+      r < 0.45
+        ? 'clear'
+        : r < 0.7
+        ? 'haze'
+        : r < 0.9
+        ? 'cloudy'
+        : r < 0.97
+        ? 'light_rain'
+        : 'heavy_rain';
     this.state.phase = 'countdown';
     this.state.countdown = 3.2;
     this.state.raceTimeMs = 0;
